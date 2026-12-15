@@ -323,6 +323,31 @@ button.logo{border:0;cursor:pointer}
 .dlgcta .ce{font-size:26px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.2)}
 .dlgcta .ct{flex:1;min-width:0;display:flex;flex-direction:column}
 .dlgcta b{font-size:17px}.dlgcta .ct span{opacity:.85;font-size:13.5px}
+.lescta{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:0;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:18px;padding:14px;box-shadow:var(--shadow);margin-top:12px}
+.lescta .ce{font-size:26px;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none;background:rgba(255,255,255,.2)}
+.lescta .ct{flex:1;min-width:0;display:flex;flex-direction:column}
+.lescta b{font-size:17px}.lescta .ct>span:last-child{opacity:.85;font-size:13.5px}
+.dlghero.leshero{background:linear-gradient(135deg,#0f766e,#14b8a6)}
+.lesrev .ce{background:var(--accent-bg)}
+.gbox{background:var(--surface);border:1px solid var(--line);border-left:5px solid #14b8a6;border-radius:var(--r);padding:4px 14px}
+.gbox p{margin:10px 0;font-size:15px;line-height:1.5}
+.lprog{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;color:var(--soft)}
+.lsit{background:var(--surface2);border:1px dashed var(--line);border-radius:14px;padding:10px 12px}
+.lsit small{font-weight:700;color:var(--soft)}.lsit p{margin:4px 0 0;font-size:15px;line-height:1.45}
+.lbub{background:var(--surface);border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:12px 14px;box-shadow:var(--shadow);margin-top:12px}
+.lbub .who{font-size:13px;font-weight:700;color:var(--soft)}
+.lbub .de{font-size:19px;font-weight:700;margin:6px 0 4px;line-height:1.35}
+.lbub .m{color:var(--soft);font-size:14px;margin-bottom:8px}
+.lhint{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;font-weight:600;color:var(--soft)}
+.lhint .chip{color:var(--ink)}
+.lres{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--bad);border-radius:var(--r);padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.lres.good{border-left-color:var(--ok)}.lres.mid{border-left-color:#f5a623}
+.lres h3{margin:0;font-size:19px}
+.lres small{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.lres .you p{margin:2px 0 0;font-size:16px}
+.lres .model .de{margin:2px 0 4px;font-size:18px;font-weight:700}
+.lres .errs{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.45}
+.lres details.more{margin-top:0}.lres details.more p{margin:6px 0 0}
 .dlghero{display:flex;gap:14px;align-items:center;background:linear-gradient(135deg,#5b2bb5,#7c3aed);color:#fff;border-radius:22px;padding:18px;box-shadow:var(--shadow)}
 .dlghero .e{font-size:40px;width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;flex:none}
 .dlghero h2{margin:0;font-size:22px}.dlghero p{margin:4px 0 0;font-size:14px;opacity:.85}
@@ -1440,6 +1465,267 @@ function dlgStep() {
   if (!mineNow) { const [r, de] = g.lines[D.i]; synth && synth.cancel(); sayAs(de, g.roles[r].pitch); }
 }
 
+// ---------- Günlük ders (rol oyunu + düzeltme + 1-3-7 gün tekrar) ----------
+// Soru: { sit: durum, who: konuşan, e: emoji, de, tr, hints, ans: [doğru cevaplar; ilki örnek], ok: örnek cevabın okunuşu, chk: [[regex, Türkçe açıklama]] }
+const LESSONS = [
+  {
+    icon: '📦', title: 'Paket teslimi',
+    pats: [['Ich habe ein Paket für Sie.', 'Sizin için bir paketim var.', 'İh habe ayn paket füa zii.'],
+      ['Ich brauche noch Ihre Unterschrift.', 'İmzanız da gerekiyor.', 'İh brauhe noh iire unterşrift.'],
+      ['Darf ich das Paket beim Nachbarn abgeben?', 'Paketi komşuya bırakabilir miyim?', 'Darf ih das paket baym nahbarn apgeebın?']],
+    gram: [['für + Akkusativ', '<b>für Sie</b> (sizin için), <b>für Ihren Nachbarn</b> (komşunuz için)'], ['noch', 'Ich brauche <b>noch</b> … = … da gerekiyor (bir şey daha)']],
+    qs: [
+      { sit: 'Bir müşterinin kapısını çaldın. Elinde teslim etmen gereken bir paket var. Müşteri kapıyı açıyor.', who: 'Müşteri', e: '👩', de: 'Guten Morgen! Wie kann ich Ihnen helfen?', tr: 'Günaydın! Size nasıl yardımcı olabilirim?', hints: ['Paket', 'für', 'Sie'],
+        ans: ['Guten Morgen! Ich habe ein Paket für Sie.', 'Ich habe ein Paket für Sie.', 'Hallo, ich habe ein Paket für Sie.'], ok: 'Guutın morgın! İh habe ayn paket füa zii.', chk: [[/\b(du|dich|dir)\b/, 'Müşteriye "du / dich / dir" değil, kibar "Sie" denir.']] },
+      { sit: 'Müşteri paketi aldı. Teslimi bitirmek için cihazda imza gerekiyor.', who: 'Müşteri', e: '👩', de: 'Danke! Muss ich noch etwas machen?', tr: 'Teşekkürler! Yapmam gereken başka bir şey var mı?', hints: ['brauchen', 'Ihre', 'Unterschrift'],
+        ans: ['Ja, ich brauche noch Ihre Unterschrift.', 'Ich brauche noch Ihre Unterschrift.', 'Ja, ich brauche Ihre Unterschrift.'], ok: 'Ya, ih brauhe noh iire unterşrift.', chk: [[/\bich brauchen\b/, 'Fiil çekimi: "ich brauch<b>e</b>" (brauchen değil).']] },
+      { sit: 'Müşteri cihazı eline aldı ve nereye imza atacağını soruyor.', who: 'Müşteri', e: '👩', de: 'Wo soll ich unterschreiben?', tr: 'Nereye imza atayım?', hints: ['bitte', 'hier', 'unterschreiben'],
+        ans: ['Bitte unterschreiben Sie hier.', 'Hier, bitte.', 'Bitte hier unterschreiben.'], ok: 'Bite unterşraybın zii hiia.', chk: [[/unterschreibst|unterschreib\b/, 'Müşteriye "du" hâli kullanılmaz: "unterschreiben <b>Sie</b>".']] },
+      { sit: 'Başka bir adres: alıcı evde yok. Yan dairedeki komşu kapıyı açıyor.', who: 'Komşu', e: '👨', de: 'Ja, bitte? Was gibt es?', tr: 'Evet, buyurun? Ne var?', hints: ['Paket', 'Nachbarn', 'abgeben'],
+        ans: ['Darf ich das Paket für Ihren Nachbarn bei Ihnen abgeben?', 'Darf ich ein Paket für Ihren Nachbarn abgeben?', 'Ich habe ein Paket für Ihren Nachbarn. Darf ich es bei Ihnen abgeben?'], ok: 'Darf ih das paket füa iiren nahbarn bay iinın apgeebın?', chk: [[/fur (ihre|ihr|ihrem) nachbar/, 'für + Akkusativ: "für Ihr<b>en</b> Nachbar<b>n</b>".']] },
+    ],
+  },
+  {
+    icon: '✍️', title: 'İmza isteme',
+    pats: [['Ich brauche Ihre Unterschrift.', 'İmzanız gerekiyor.', 'İh brauhe iire unterşrift.'],
+      ['Bitte unterschreiben Sie hier.', 'Lütfen burayı imzalayın.', 'Bite unterşraybın zii hiia.'],
+      ['Vielen Dank. Einen schönen Tag noch!', 'Çok teşekkürler. İyi günler!', 'Fiilın dank. Aynen şöönın taak noh!']],
+    rev: [['Ich habe das Paket noch nicht zugestellt.', 'Paketi henüz teslim etmedim.'], ['Der Kunde wohnt hier nicht mehr.', 'Müşteri artık burada oturmuyor.']],
+    gram: [['noch nicht', 'henüz değil: Ich habe das Paket <b>noch nicht</b> zugestellt.'], ['nicht mehr', 'artık değil: Der Kunde wohnt hier <b>nicht mehr</b>.']],
+    qs: [
+      { sit: 'Paketi müşteriye teslim ettin ama imza almaya ihtiyacın var.', who: 'Müşteri', e: '👨', de: 'Muss ich noch etwas machen?', tr: 'Daha yapmam gereken bir şey var mı?', hints: ['brauchen', 'Ihre', 'Unterschrift'],
+        ans: ['Ja, ich brauche Ihre Unterschrift.', 'Ich brauche Ihre Unterschrift.', 'Ja, ich brauche noch Ihre Unterschrift.'], ok: 'Ya, ih brauhe iire unterşrift.', chk: [[/\bich brauchen\b/, 'Fiil çekimi: "ich brauch<b>e</b>".'], [/\b(deine|dein)\b/, 'Müşteriye "deine" değil, "Ihre" denir.']] },
+      { sit: 'Müşteri parmakla mı kalemle mi imza atacağını soruyor.', who: 'Müşteri', e: '👨', de: 'Mit dem Finger oder mit einem Stift?', tr: 'Parmakla mı, kalemle mi?', hints: ['Finger', 'bitte', 'hier'],
+        ans: ['Mit dem Finger, bitte. Hier unterschreiben.', 'Mit dem Finger, bitte hier.', 'Mit dem Finger, bitte.'], ok: 'Mit deem finga, bite. Hiia unterşraybın.' },
+      { sit: 'Müşteri imzaladı. Kibarca vedalaşıyorsun.', who: 'Müşteri', e: '👨', de: 'So, fertig. Danke schön!', tr: 'Tamam, bitti. Çok teşekkürler!', hints: ['Vielen Dank', 'schönen Tag', 'noch'],
+        ans: ['Vielen Dank. Einen schönen Tag noch!', 'Danke, einen schönen Tag noch!', 'Vielen Dank, schönen Tag noch!'], ok: 'Fiilın dank. Aynen şöönın taak noh!' },
+      { sit: 'Başka bir adreste paketi veremedin: kapıyı yeni kiracı açtı, aradığın kişi taşınmış. Şefin soruyor.', who: 'Şef', e: '🧑‍💼', de: 'Hast du das Paket schon zugestellt?', tr: 'Paketi teslim ettin mi?', hints: ['noch nicht', 'Kunde', 'nicht mehr'],
+        ans: ['Nein, noch nicht. Der Kunde wohnt hier nicht mehr.', 'Noch nicht. Der Kunde wohnt dort nicht mehr.', 'Nein, ich habe das Paket noch nicht zugestellt. Der Kunde wohnt dort nicht mehr.'], ok: 'Nayn, noh niht. Dea kunde voont hiia niht meea.',
+        chk: [[/nicht noch/, 'Doğru sıra: "<b>noch nicht</b>".'], [/mehr nicht/, 'Doğru sıra: "<b>nicht mehr</b>".']] },
+    ],
+  },
+  {
+    icon: '🏘️', title: 'Komşuya paket bırakma',
+    pats: [['Ihr Nachbar ist nicht zu Hause.', 'Komşunuz evde değil.', 'İia nahbar ist niht tsu hauze.'],
+      ['Können Sie das Paket annehmen?', 'Paketi teslim alabilir misiniz?', 'Könın zii das paket annemın?'],
+      ['Ich hinterlasse eine Benachrichtigung.', 'Bir bildirim bırakıyorum.', 'İh hinterlase ayne benahrihtigung.']],
+    rev: [['Ich brauche noch Ihre Unterschrift.', 'İmzanız da gerekiyor. Ekrana bakmadan üç kez sesli söyle.']],
+    gram: [['für + Akkusativ', '<b>für Ihren Nachbarn</b> = komşunuz için'], ['bei + Dativ', '<b>bei Ihrem Nachbarn</b> = komşunuzda']],
+    qs: [
+      { sit: 'Komşusuna ait bir paketi bırakmak için müşterinin kapısını çaldın. Paketin asıl alıcısı evde yok.', who: 'Müşteri', e: '👩', de: 'Guten Abend! Ist das Paket für mich?', tr: 'İyi akşamlar! Paket benim için mi?', hints: ['Nein', 'für', 'Nachbarn'],
+        ans: ['Nein, das Paket ist für Ihren Nachbarn.', 'Nein, es ist für Ihren Nachbarn.', 'Nein, das ist für Ihren Nachbarn.'], ok: 'Nayn, das paket ist füa iiren nahbarn.', chk: [[/fur (ihre|ihr|ihrem) nachbar/, 'für + Akkusativ: "für Ihr<b>en</b> Nachbar<b>n</b>".']] },
+      { sit: 'Müşteri paketin neden kendisine getirildiğini soruyor.', who: 'Müşteri', e: '👩', de: 'Oh, und warum bringen Sie es zu mir?', tr: 'Aa, neden bana getiriyorsunuz?', hints: ['Nachbar', 'nicht', 'zu Hause'],
+        ans: ['Ihr Nachbar ist nicht zu Hause.', 'Weil Ihr Nachbar nicht zu Hause ist.', 'Ihr Nachbar ist leider nicht zu Hause.'], ok: 'İia nahbar ist niht tsu hauze.', chk: [[/weil ihr nachbar ist/, '"weil"den sonra fiil sona gider: "…weil Ihr Nachbar nicht zu Hause <b>ist</b>".']] },
+      { sit: 'Müşteri ne yapması gerektiğini soruyor. Paketi teslim almasını rica et.', who: 'Müşteri', e: '👩', de: 'Ach so. Was soll ich machen?', tr: 'Anladım. Ne yapmam gerekiyor?', hints: ['können', 'Paket', 'annehmen'],
+        ans: ['Können Sie das Paket annehmen?', 'Können Sie das Paket bitte annehmen?', 'Können Sie das Paket für Ihren Nachbarn annehmen?'], ok: 'Könın zii das paket annemın?', chk: [[/konnen sie annehmen das/, 'Modal fiilde asıl fiil sona gider: "Können Sie das Paket <b>annehmen</b>?"']] },
+      { sit: 'Müşteri kabul etti ve komşusunun paketten haberi olup olmayacağını soruyor.', who: 'Müşteri', e: '👩', de: 'Ja, kein Problem. Weiß mein Nachbar Bescheid?', tr: 'Tabii, sorun değil. Komşumun haberi olacak mı?', hints: ['hinterlassen', 'Benachrichtigung'],
+        ans: ['Ich hinterlasse eine Benachrichtigung.', 'Ja, ich hinterlasse eine Benachrichtigung.', 'Ich hinterlasse eine Benachrichtigung im Briefkasten.'], ok: 'İh hinterlase ayne benahrihtigung.' },
+    ],
+  },
+  {
+    icon: '🚪', title: 'Alıcı evde yok',
+    pats: [['Ich habe niemanden angetroffen.', 'Evde kimseyi bulamadım.', 'İh habe niimandın angetrofın.'],
+      ['Der Empfänger ist nicht zu Hause.', 'Alıcı evde değil.', 'Dea empfenga ist niht tsu hauze.'],
+      ['Ich konnte das Paket nicht zustellen.', 'Paketi teslim edemedim.', 'İh konte das paket niht tsuuştelın.']],
+    rev: [['Ich habe das Paket noch nicht zugestellt.', 'Paketi henüz teslim etmedim.'], ['Der Empfänger wohnt hier nicht mehr.', 'Alıcı artık burada oturmuyor.']],
+    gram: [['weil → fiil sona', 'Ich konnte nicht zustellen, <b>weil</b> niemand zu Hause <b>war</b>.']],
+    qs: [
+      { sit: 'Bir müşterinin kapısını çaldın, kimse açmadı. İş arkadaşın paketi neden teslim edemediğini soruyor. Cevabında weil kullan.', who: 'İş arkadaşı', e: '🧔', de: 'Warum konntest du das Paket nicht zustellen?', tr: 'Paketi neden teslim edemedin?', hints: ['weil', 'niemand', 'zu Hause'],
+        ans: ['Weil niemand zu Hause war.', 'Ich konnte das Paket nicht zustellen, weil niemand zu Hause war.', 'Weil niemand zu Hause ist.'], ok: 'Vayl niimant tsu hauze vaa.', chk: [[/weil niemand (war|ist) zu hause/, '"weil"den sonra fiil en sona gider: "…weil niemand zu Hause <b>war</b>".']] },
+      { sit: 'İş arkadaşın zili çalıp çalmadığını soruyor.', who: 'İş arkadaşı', e: '🧔', de: 'Hast du geklingelt?', tr: 'Zili çaldın mı?', hints: ['mehrmals', 'geklingelt'],
+        ans: ['Ja, ich habe mehrmals geklingelt.', 'Ja, ich habe zweimal geklingelt.', 'Ja, ich habe mehrmals geklingelt, aber niemand hat aufgemacht.'], ok: 'Ya, ih habe meeamaals gekliŋelt.', chk: [[/ich habe geklingelt mehrmals/, 'Perfekt\'te "geklingelt" en sona gider: "Ich habe mehrmals <b>geklingelt</b>".']] },
+      { sit: 'Komşularda da kimse yoktu.', who: 'İş arkadaşı', e: '🧔', de: 'Und bei den Nachbarn?', tr: 'Peki komşularda?', hints: ['Nachbarn', 'auch', 'angetroffen'],
+        ans: ['Bei den Nachbarn habe ich auch niemanden angetroffen.', 'Ich habe bei den Nachbarn auch niemanden angetroffen.', 'Da habe ich auch niemanden angetroffen.'], ok: 'Bay deen nahbarn habe ih auh niimandın angetrofın.', chk: [[/bei den nachbarn ich habe/, 'Cümle "Bei den Nachbarn" ile başlarsa fiil 2. sıraya gelir: "Bei den Nachbarn <b>habe ich</b> …".']] },
+      { sit: 'İş arkadaşın paketle ne yaptığını soruyor.', who: 'İş arkadaşı', e: '🧔', de: 'Was hast du mit dem Paket gemacht?', tr: 'Paketle ne yaptın?', hints: ['Benachrichtigung', 'Filiale'],
+        ans: ['Ich habe eine Benachrichtigung hinterlassen. Das Paket geht in die Filiale.', 'Ich habe eine Benachrichtigung hinterlassen und das Paket in die Filiale gebracht.', 'Das Paket kommt in die Filiale. Ich habe eine Benachrichtigung hinterlassen.'], ok: 'İh habe ayne benahrihtigung hinterlasın. Das paket geet in dii filiaale.' },
+    ],
+  },
+  {
+    icon: '🩹', title: 'Hasarlı paket',
+    pats: [['Das Paket ist leider beschädigt.', 'Paket maalesef hasarlı.', 'Das paket ist laydaa beşeedikt.'],
+      ['Möchten Sie das Paket trotzdem annehmen?', 'Paketi yine de teslim almak ister misiniz?', 'Möhtın zii das paket trotsdeem annemın?'],
+      ['Sie können die Annahme verweigern.', 'Teslim almayı reddedebilirsiniz.', 'Zii könın dii annaame fervaygern.']],
+    rev: [['Weil niemand zu Hause war.', 'Çünkü evde kimse yoktu. (weil → fiil sona)']],
+    gram: [['trotzdem', 'yine de: Möchten Sie es <b>trotzdem</b> annehmen?'], ['verweigern', 'reddetmek: die Annahme <b>verweigern</b> = teslim almayı reddetmek']],
+    qs: [
+      { sit: 'Paketin bir köşesi ezilmiş. Müşteri kapıyı açıyor ve pakete bakıyor.', who: 'Müşteri', e: '👩', de: 'Ist das mein Paket? Es sieht kaputt aus.', tr: 'Bu benim paketim mi? Bozuk görünüyor.', hints: ['leider', 'beschädigt'],
+        ans: ['Ja, leider ist das Paket beschädigt.', 'Ja, das Paket ist leider beschädigt.', 'Leider ist das Paket beschädigt.'], ok: 'Ya, laydaa ist das paket beşeedikt.', chk: [[/leider das paket ist/, '"Leider" ile başlarsa fiil 2. sıraya gelir: "Leider <b>ist</b> das Paket beschädigt".']] },
+      { sit: 'Müşteri ne yapması gerektiğini soruyor.', who: 'Müşteri', e: '👩', de: 'Was soll ich jetzt machen?', tr: 'Şimdi ne yapmalıyım?', hints: ['trotzdem', 'annehmen'],
+        ans: ['Möchten Sie das Paket trotzdem annehmen?', 'Sie können das Paket trotzdem annehmen.', 'Möchten Sie es trotzdem annehmen?'], ok: 'Möhtın zii das paket trotsdeem annemın?' },
+      { sit: 'Müşteri paketi almak istemezse ne olacağını soruyor.', who: 'Müşteri', e: '👩', de: 'Und wenn ich es nicht will?', tr: 'Peki istemezsem?', hints: ['Annahme', 'verweigern'],
+        ans: ['Dann können Sie die Annahme verweigern.', 'Sie können die Annahme verweigern.', 'Dann können Sie die Annahme verweigern. Das Paket geht zurück.'], ok: 'Dan könın zii dii annaame fervaygern.', chk: [[/konnen sie verweigern/, 'Modal fiilde asıl fiil sona gider: "Sie können die Annahme <b>verweigern</b>".']] },
+      { sit: 'Müşteri paketi alıyor ama önce açmak istiyor. Hasarın fotoğrafını çekeceğini söyle.', who: 'Müşteri', e: '👩', de: 'Ich nehme es. Aber ich möchte es zuerst öffnen.', tr: 'Alıyorum. Ama önce açmak istiyorum.', hints: ['Foto', 'machen', 'Schaden'],
+        ans: ['Kein Problem. Ich mache ein Foto vom Schaden.', 'Ich mache ein Foto vom Schaden.', 'Gut, ich mache zuerst ein Foto vom Schaden.'], ok: 'Kayn probleem. İh mahe ayn footo fom şaadın.' },
+    ],
+  },
+  {
+    icon: '📍', title: 'Bırakma yeri (Ablageort)',
+    pats: [['Ich lege das Paket in die Garage.', 'Paketi garaja koyuyorum.', 'İh leege das paket in dii garaaje.'],
+      ['Die Garage war leider geschlossen.', 'Garaj maalesef kapalıydı.', 'Dii garaaje vaa laydaa geşlosın.'],
+      ['Der Ablageort war ungeeignet.', 'Bırakma yeri uygun değildi.', 'Dea apleegeort vaa ungeaygnet.']],
+    rev: [['Ich hinterlasse eine Benachrichtigung.', 'Bir bildirim bırakıyorum.']],
+    gram: [['in + Akkusativ (nereye?)', 'Ich lege das Paket <b>in die</b> Garage.'], ['in + Dativ (nerede?)', 'Das Paket liegt <b>in der</b> Garage.']],
+    qs: [
+      { sit: 'Müşteri seni telefonla arıyor. Evde değil.', who: 'Müşteri (telefon)', e: '📱', de: 'Ich bin nicht zu Hause. Können Sie das Paket in die Garage legen?', tr: 'Evde değilim. Paketi garaja koyabilir misiniz?', hints: ['Ja', 'lege', 'Garage'],
+        ans: ['Ja, ich lege das Paket in die Garage.', 'Ja, kein Problem. Ich lege das Paket in die Garage.', 'Ja, ich lege es in die Garage.'], ok: 'Ya, ih leege das paket in dii garaaje.', chk: [[/in der garage/, '"Nereye?" sorusunda Akkusativ: "in <b>die</b> Garage".']] },
+      { sit: 'Garaj kilitliydi, paketi koyamadın. Müşteri tekrar arıyor.', who: 'Müşteri (telefon)', e: '📱', de: 'Haben Sie das Paket in die Garage gelegt?', tr: 'Paketi garaja koydunuz mu?', hints: ['leider', 'Garage', 'geschlossen'],
+        ans: ['Nein, leider war die Garage geschlossen.', 'Leider war die Garage geschlossen.', 'Nein, die Garage war leider geschlossen.'], ok: 'Nayn, laydaa vaa dii garaaje geşlosın.', chk: [[/leider die garage war/, '"Leider" ile başlarsa fiil 2. sıraya gelir: "Leider <b>war</b> die Garage …".']] },
+      { sit: 'Müşteri paketinin şimdi nerede olduğunu soruyor.', who: 'Müşteri (telefon)', e: '📱', de: 'Wo ist mein Paket jetzt?', tr: 'Paketim şimdi nerede?', hints: ['Filiale', 'morgen', 'abholen'],
+        ans: ['Das Paket ist in der Filiale. Sie können es morgen abholen.', 'Sie können das Paket morgen in der Filiale abholen.', 'Ihr Paket ist in der Filiale. Sie können es ab morgen abholen.'], ok: 'Das paket ist in dea filiaale. Zii könın es morgın apholın.', chk: [[/in die filiale\b.*\bist|ist in die filiale/, '"Nerede?" sorusunda Dativ: "in <b>der</b> Filiale".']] },
+      { sit: 'Akşam şefin paketi neden kapının önüne bırakmadığını soruyor. Yağmur yağıyordu.', who: 'Şef', e: '🧑‍💼', de: 'Warum hast du das Paket nicht vor die Tür gelegt?', tr: 'Paketi neden kapının önüne koymadın?', hints: ['Ablageort', 'ungeeignet', 'Regen'],
+        ans: ['Der Ablageort war ungeeignet, weil es geregnet hat.', 'Weil es geregnet hat. Der Ablageort war ungeeignet.', 'Der Ablageort war wegen Regen ungeeignet.'], ok: 'Dea apleegeort vaa ungeaygnet, vayl es gereegnet hat.', chk: [[/weil es hat geregnet/, '"weil"den sonra fiil sona gider: "…weil es geregnet <b>hat</b>".']] },
+    ],
+  },
+  {
+    icon: '🗺️', title: 'Adres bulunamadı',
+    pats: [['Ich finde die Hausnummer nicht.', 'Ev numarasını bulamıyorum.', 'İh finde dii hausnuma niht.'],
+      ['Ich suche Herrn Schmidt.', 'Herr Schmidt\'i arıyorum.', 'İh zuuhe hern şmit.'],
+      ['Der Empfänger ist umgezogen.', 'Alıcı taşınmış.', 'Dea empfenga ist umgetsoogın.']],
+    rev: [['Der Ablageort war ungeeignet.', 'Bırakma yeri uygun değildi.']],
+    gram: [['suchen + Akkusativ', 'Ich suche <b>Herrn</b> Schmidt (Herr → Herrn).'], ['umziehen (Perfekt)', 'Er <b>ist</b> umgezogen = taşındı (sein ile!)']],
+    qs: [
+      { sit: 'Ev numarasını bulamıyorsun. Yoldan geçen biri sana yardım etmek istiyor.', who: 'Yoldan geçen', e: '🧓', de: 'Kann ich Ihnen helfen? Suchen Sie etwas?', tr: 'Yardım edebilir miyim? Bir şey mi arıyorsunuz?', hints: ['Hausnummer', 'finde', 'nicht'],
+        ans: ['Ja, ich finde die Hausnummer nicht.', 'Ja, bitte. Ich finde die Hausnummer nicht.', 'Ja, ich finde die Hausnummer zwölf nicht.'], ok: 'Ya, ih finde dii hausnuma niht.', chk: [[/ich nicht finde|ich finde nicht die/, 'Olumsuz "nicht" sona gelir: "Ich finde die Hausnummer <b>nicht</b>".']] },
+      { sit: 'Adam kimi aradığını soruyor. Herr Schmidt\'i arıyorsun.', who: 'Yoldan geçen', e: '🧓', de: 'Welchen Namen suchen Sie denn?', tr: 'Hangi ismi arıyorsunuz?', hints: ['suche', 'Herrn Schmidt'],
+        ans: ['Ich suche Herrn Schmidt.', 'Ich suche Herrn Schmidt. Wohnt er hier?', 'Ich suche einen Herrn Schmidt.'], ok: 'İh zuuhe hern şmit.', chk: [[/suche herr schmidt/, 'suchen + Akkusativ: "Ich suche Herr<b>n</b> Schmidt".']] },
+      { sit: 'Adam, Herr Schmidt\'in geçen ay taşındığını söylüyor. Emin olmak için tekrar sor.', who: 'Yoldan geçen', e: '🧓', de: 'Ach, Herr Schmidt ist letzten Monat umgezogen.', tr: 'Aa, Herr Schmidt geçen ay taşındı.', hints: ['Er', 'wohnt', 'nicht mehr'],
+        ans: ['Er wohnt hier also nicht mehr?', 'Also wohnt er hier nicht mehr?', 'Er wohnt hier nicht mehr?'], ok: 'Ea voont hiia alzo niht meea?', chk: [[/mehr nicht/, 'Doğru sıra: "<b>nicht mehr</b>".']] },
+      { sit: 'Depoya döndün. Şef paketi soruyor.', who: 'Şef', e: '🧑‍💼', de: 'Was ist mit dem Paket für Herrn Schmidt?', tr: 'Herr Schmidt\'in paketi ne oldu?', hints: ['Empfänger', 'umgezogen', 'zurück'],
+        ans: ['Der Empfänger ist umgezogen. Das Paket geht zurück.', 'Der Empfänger ist umgezogen. Das Paket geht an den Absender zurück.', 'Der Empfänger ist umgezogen, deshalb geht das Paket zurück.'], ok: 'Dea empfenga ist umgetsoogın. Das paket geet tsurük.', chk: [[/hat umgezogen/, 'umziehen Perfekt\'i "sein" ile kurulur: "ist umgezogen".']] },
+    ],
+  },
+  {
+    icon: '🏭', title: 'Depoda sabah',
+    pats: [['Wie viele Pakete habe ich heute?', 'Bugün kaç paketim var?', 'Vii fiile pakete habe ih hoyte?'],
+      ['Mein Transporter ist schon voll.', 'Aracım zaten dolu.', 'Mayn transporta ist şoon fol.'],
+      ['Kann mir jemand helfen?', 'Bana biri yardım edebilir mi?', 'Kan mia yemant helfın?']],
+    rev: [['Der Empfänger ist umgezogen.', 'Alıcı taşınmış.']],
+    gram: [['Modal fiil + mastar sonda', 'Kann mir jemand <b>helfen</b>? · Ich muss noch <b>tanken</b>.'], ['Ayrılabilen fiil', 'losfahren → Ich <b>fahre</b> in zehn Minuten <b>los</b>.']],
+    qs: [
+      { sit: 'Sabah depoya geldin. Şef seni selamlıyor.', who: 'Şef', e: '🧑‍💼', de: 'Guten Morgen! Alles klar bei dir?', tr: 'Günaydın! Her şey yolunda mı?', hints: ['Ja', 'wie viele', 'Pakete'],
+        ans: ['Ja, alles klar. Wie viele Pakete habe ich heute?', 'Guten Morgen! Ja, alles klar. Wie viele Pakete habe ich heute?', 'Ja. Wie viele Pakete habe ich heute?'], ok: 'Ya, ales klaa. Vii fiile pakete habe ih hoyte?', chk: [[/wie viele pakete ich habe/, 'Soru cümlesinde fiil soru kelimesinden hemen sonra: "Wie viele Pakete <b>habe ich</b> heute?"']] },
+      { sit: 'Bugün çok paket var ve aracın zaten dolu. Yardım iste.', who: 'Şef', e: '🧑‍💼', de: 'Heute hast du 180 Pakete und 20 Sperrgut.', tr: 'Bugün 180 paketin ve 20 büyük gönderin var.', hints: ['Transporter', 'voll', 'helfen'],
+        ans: ['Mein Transporter ist schon voll. Kann mir jemand helfen?', 'Oh, mein Transporter ist voll. Kann mir jemand helfen?', 'Mein Transporter ist voll. Kann mir jemand helfen?'], ok: 'Mayn transporta ist şoon fol. Kan mia yemant helfın?', chk: [[/kann jemand mir helfen|kann mich jemand/, 'Doğru kalıp: "Kann <b>mir</b> jemand helfen?" (helfen + Dativ).']] },
+      { sit: 'Şef ne zaman yola çıkacağını soruyor. On dakika sonra çıkıyorsun.', who: 'Şef', e: '🧑‍💼', de: 'Ali kann dir helfen. Wann fährst du los?', tr: 'Ali sana yardım edebilir. Ne zaman çıkıyorsun?', hints: ['zehn Minuten', 'fahre', 'los'],
+        ans: ['Ich fahre in zehn Minuten los.', 'In zehn Minuten fahre ich los.', 'Danke! Ich fahre in zehn Minuten los.'], ok: 'İh faare in tseen minuutın loos.', chk: [[/ich losfahre/, 'Ayrılabilen fiil: "Ich <b>fahre</b> … <b>los</b>" (los en sona gider).'], [/in zehn minuten ich fahre/, '"In zehn Minuten" ile başlarsa fiil 2. sırada: "In zehn Minuten <b>fahre ich</b> los".']] },
+      { sit: 'Şef yeterli yakıtın olup olmadığını soruyor. Daha depoyu doldurman gerekiyor.', who: 'Şef', e: '🧑‍💼', de: 'Hast du genug Diesel?', tr: 'Yeterli mazotun var mı?', hints: ['muss', 'noch', 'tanken'],
+        ans: ['Nein, ich muss noch tanken.', 'Nein, ich muss unterwegs noch tanken.', 'Ich muss noch tanken.'], ok: 'Nayn, ih mus noh taŋkın.', chk: [[/ich muss tanken noch/, 'Mastar en sona: "Ich muss noch <b>tanken</b>".']] },
+    ],
+  },
+];
+LESSONS.forEach((l, i) => l.no = i + 1);
+const LIVL = [1, 3, 7]; // tekrar günleri
+const LS = () => { P.les = P.les || {}; P.les.done = P.les.done || {}; P.les.rev = P.les.rev || {}; return P.les; };
+const dayAt = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); };
+const lesDue = () => Object.entries(LS().rev).filter(([, r]) => r.due <= Date.now()).map(([id]) => id.split('-').map(Number)).filter(([no, k]) => LESSONS[no - 1] && LESSONS[no - 1].qs[k]);
+const lesNext = () => LESSONS.find(l => !LS().done[l.no]);
+let L = null; // { no, stage: 'intro'|'q'|'done', list: [[no,k]], i, rev, res, right, ans, mic }
+const gw = t => norm(t).replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
+const gtoks = s => String(s).replace(/[.,!?;:…"„“()]/g, ' ').split(/\s+/).filter(Boolean);
+function lev(a, b) { const m = a.length, n = b.length; if (Math.abs(m - n) > 1) return 2; let p = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const c = [i]; for (let j = 1; j <= n; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[n]; }
+function lesCheck(text, q) {
+  const u = gtoks(text).map(gw), flat = u.join(' ');
+  let best = null;
+  for (const a of q.ans) {
+    const orig = gtoks(a), w = orig.map(gw), used = u.map(() => false), miss = [], typo = []; let m = 0;
+    w.forEach((x, k) => {
+      let j = u.findIndex((y, i) => !used[i] && y === x);
+      if (j < 0) { j = u.findIndex((y, i) => !used[i] && x.length >= 4 && lev(x, y) <= 1); if (j >= 0) typo.push([gtoks(text)[j], orig[k]]); }
+      if (j >= 0) { used[j] = true; m++; } else miss.push(orig[k]);
+    });
+    const sc = 0.75 * m / w.length + 0.25 * (u.length ? m / u.length : 0) - 0.04 * typo.length;
+    if (!best || sc > best.sc) best = { sc, a, miss, typo };
+  }
+  const errs = (q.chk || []).filter(([re]) => re.test(flat)).map(([, t]) => t);
+  if (best.miss.length) errs.push(`Eksik kelime: ${best.miss.slice(0, 3).map(x => `<b lang="de">${esc(x)}</b>`).join(', ')}`);
+  best.typo.forEach(([x, y]) => errs.push(`Yazım: <s>${esc(x)}</s> → <b lang="de">${esc(y)}</b>`));
+  const lvl = errs.length && (q.chk || []).some(([re]) => re.test(flat)) ? Math.min(best.sc, 0.8) : best.sc;
+  return { text, best: best.a, sc: lvl, level: lvl >= 0.85 ? 'good' : lvl >= 0.55 ? 'mid' : 'bad', errs: errs.slice(0, 2) };
+}
+function lesMark(id, ok, isRev) {
+  const R = LS().rev;
+  if (!ok) R[id] = { s: 0, due: dayAt(LIVL[0]) };
+  else if (isRev && R[id]) { const s = R[id].s + 1; if (s >= LIVL.length) delete R[id]; else R[id] = { s, due: dayAt(LIVL[s]) }; }
+  save();
+}
+function lesQ() { const [no, k] = L.list[L.i]; return [LESSONS[no - 1], LESSONS[no - 1].qs[k], no + '-' + k]; }
+function lesAsk() { L.res = null; L.ans = ''; render(); scrollTo(0, 0); const [, q] = lesQ(); setTimeout(() => say(q.de), 250); }
+function lesMic() {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return toast('Bu tarayıcıda mikrofonla yazma yok. Klavyedeki 🎤 tuşunu kullanabilirsin.');
+  synth && synth.cancel();
+  const r = new R(); r.lang = 'de-DE'; r.interimResults = false; r.maxAlternatives = 1;
+  L.mic = true; render();
+  r.onresult = e => { L.ans = e.results[0][0].transcript; };
+  r.onerror = () => toast('Ses anlaşılamadı, tekrar dene.');
+  r.onend = () => { if (L) { L.mic = false; render(); } };
+  try { r.start(); } catch (e) { L.mic = false; render(); }
+}
+function lesReveal() {
+  requestAnimationFrame(() => { const r = document.querySelector('.lres'), h = document.querySelector('.head'); if (!r) return; const dy = r.getBoundingClientRect().top - (h ? h.getBoundingClientRect().bottom : 0) - 10; if (dy > 2) scrollBy({ top: dy, behavior: 'smooth' }); });
+}
+function viewLesson() {
+  const S = LS();
+  if (!L) {
+    const due = lesDue(), nx = lesNext(), doneN = Object.keys(S.done).length, todayDone = Object.values(S.done).includes(today());
+    return `<section class="dlghero leshero"><div class="e">📅</div><div><h2>Günlük ders</h2><p>Her gün 15 dakika · A2–B1 · gerçek iş sahneleri. Sen DHL kuryesisin, karşındaki müşteri ya da şef.</p></div></section>
+      ${due.length ? `<button class="cta lesrev" data-lrev><span class="ce">🔁</span><span class="ct"><b>Tekrar zamanı</b><span>${due.length} soru seni bekliyor (1-3-7 gün tekrarı)</span></span><span class="chev">›</span></button>` : ''}
+      ${nx ? `<button class="lescta" data-les="${nx.no}" style="margin-top:12px"><span class="ce">${nx.icon}</span><span class="ct"><span class="dno" style="color:#fff;opacity:.85">${todayDone ? 'Sıradaki ders (yarın için)' : 'Bugünün dersi'} · Gün ${nx.no}</span><b>${esc(nx.title)}</b><span>3 kalıp · ${nx.qs.length} rol oyunu sorusu</span></span><span class="chev">›</span></button>`
+        : `<div class="quiz result" style="margin-top:12px"><div class="e">🏆</div><h3>Tüm dersleri bitirdin!</h3><p class="muted">Tekrarları yapmaya devam et. Yeni dersler eklenecek.</p></div>`}
+      <h2 class="sec">Tüm dersler (${doneN} / ${LESSONS.length})</h2>
+      <div class="cats">${LESSONS.map(l => `<button class="crow" data-les="${l.no}"><span class="ce">${S.done[l.no] ? '✅' : l.icon}</span><span class="ct"><span class="dno">Gün ${l.no}</span><b>${esc(l.title)}</b><span>${S.done[l.no] ? 'Bitti · ' + esc(fmtDate(S.done[l.no])) : l.qs.length + ' soru · 15 dk'}</span></span><span class="chev">›</span></button>`).join('')}</div>
+      <h2 class="sec">ℹ️ Nasıl çalışır?</h2>
+      <ol class="flow"><li><span class="sn">1</span><span>Günün <b>3 kalıbını</b> dinle ve sesli tekrar et.</span></li>
+        <li><span class="sn">2</span><span><b>Rol oyunu</b>: karşındakinin sorusunu dinle, Almanca cevap ver. Yazabilir ya da 🎙️ ile söyleyebilirsin.</span></li>
+        <li><span class="sn">3</span><span>Cevabından sonra <b>en fazla iki önemli hatan</b> Türkçe açıklanır.</span></li>
+        <li><span class="sn">4</span><span>Yanlış yaptığın sorular <b>1, 3 ve 7 gün sonra</b> yeniden karşına çıkar.</span></li></ol>`;
+  }
+  if (L.stage === 'intro') {
+    const l = LESSONS[L.no - 1];
+    return `<button class="back" data-lback>‹ Tüm dersler</button>
+      <section class="devhead"><span class="dno">Gün ${l.no} · A2–B1 · 15 dakika</span><h2>${l.icon} ${esc(l.title)}</h2><p>Sen DHL kuryesisin. Önce kalıpları öğren, sonra rol oyununa geç.</p></section>
+      <h2 class="sec">🗣️ Bugünün üç konuşma kalıbı</h2>
+      <div class="wl">${l.pats.map(([d, t, o]) => `<div class="wi"><div class="t"><div class="d" lang="de">${esc(d)}</div><div class="m">${esc(t)}</div>${o ? `<div class="ok">${esc(o)}</div>` : ''}</div><button class="ib" data-say="${esc(d)}" aria-label="Dinle">🔊</button></div>`).join('')}</div>
+      ${l.rev ? `<h2 class="sec">🔁 Önceki konunun tekrarı</h2><div class="wl">${l.rev.map(([d, t]) => `<div class="wi"><div class="t"><div class="d" lang="de">${esc(d)}</div><div class="m">${esc(t)}</div></div><button class="ib" data-say="${esc(d)}" aria-label="Dinle">🔊</button></div>`).join('')}</div>` : ''}
+      <h2 class="sec">📐 Dilbilgisi</h2>
+      <div class="gbox">${l.gram.map(([h, t]) => `<p><b>${esc(h)}</b><br>${t}</p>`).join('')}</div>
+      <button class="btn big" data-lstart style="margin-top:16px">🎭 Rol oyununa başla →</button>`;
+  }
+  if (L.stage === 'done') {
+    const n = L.list.length;
+    return `<div class="quiz result"><div class="e">${L.right === n ? '🏆' : L.right >= n / 2 ? '👏' : '💪'}</div><h3>${L.rev ? 'Tekrar bitti!' : 'Ders bitti!'}</h3>
+      <p class="muted">${L.right} / ${n} soruyu doğru cevapladın.${L.right < n ? ' Hatalı sorular yarın tekrar karşına çıkacak.' : ''}</p>
+      ${!L.rev && lesNext() ? `<p class="muted">Yarınki ders: <b>Gün ${lesNext().no} · ${esc(lesNext().title)}</b></p>` : ''}
+      <button class="btn" data-lback>Derslere dön</button>${!L.rev ? `<button class="btn ghost" data-les="${L.no}">Bu dersi tekrarla</button>` : ''}</div>`;
+  }
+  const [l, q] = lesQ(), r = L.res, SR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const top = `<button class="back" data-lback>‹ ${L.rev ? 'Tekrardan çık' : 'Dersten çık'}</button>
+    <div class="lprog"><span>${L.rev ? `🔁 Tekrar · Gün ${l.no}` : `Gün ${l.no} · ${esc(l.title)}`}</span><span>Soru ${L.i + 1} / ${L.list.length}</span></div>
+    <div class="bar" style="margin:6px 0 12px"><i style="width:${100 * L.i / L.list.length}%"></i></div>
+    <section class="lsit"><small>📍 Durum</small><p>${esc(q.sit)}</p></section>
+    <div class="lbub"><span class="who">${q.e || '👤'} ${esc(q.who)}</span><p class="de" lang="de">${esc(q.de)}</p><div class="m">(${esc(q.tr)})</div><button class="sbtn" data-say="${esc(q.de)}">🔊 Dinle</button></div>
+    <div class="lhint">💡 İpucu: ${q.hints.map(h => `<span class="chip" lang="de">${esc(h)}</span>`).join('')}</div>`;
+  if (!r) {
+    return `${top}
+      <div class="form" style="margin-top:12px"><label>Senin cevabın (Almanca)<textarea id="lans" rows="3" lang="de" autocapitalize="sentences" placeholder="Almanca cevabını yaz ya da 🎙️ ile söyle…">${esc(L.ans || '')}</textarea></label></div>
+      ${SR ? `<button class="btn ghost" data-lmic style="margin-top:8px">${L.mic ? '🔴 Dinliyorum… konuş' : '🎙️ Sesli cevap ver'}</button>` : ''}
+      <div class="row" style="margin-top:8px"><button class="btn" data-lcheck>Kontrol et</button><button class="btn ghost" data-lskip style="flex:0 0 38%">Bilmiyorum</button></div>
+      <p class="hint" style="margin-top:8px">Önce sesli söyle, sonra yaz. Mükemmel olmak zorunda değil.</p>`;
+  }
+  const head = r.skip ? ['📘', 'Doğru cevap'] : r.level === 'good' ? ['✅', r.errs.length ? 'Çok iyi! Küçük bir not:' : 'Mükemmel!'] : r.level === 'mid' ? ['🟡', 'Neredeyse!'] : ['❌', 'Tekrar çalışalım'];
+  const others = q.ans.filter(a => a !== r.best);
+  return `${top}
+    <section class="lres ${r.skip ? 'mid' : r.level}"><h3>${head[0]} ${head[1]}</h3>
+      ${r.skip ? '' : `<div class="you"><small>Senin cevabın</small><p lang="de">${esc(r.text)}</p></div>`}
+      ${!r.skip && r.errs.length ? `<ul class="errs">${r.errs.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+      <div class="model"><small>${r.skip || r.level !== 'good' ? 'Doğrusu' : 'Örnek cevap'}</small><p class="de" lang="de">${esc(r.best)}</p>${r.best === q.ans[0] && q.ok ? `<div class="ok"><b>Okunuşu:</b> ${esc(q.ok)}</div>` : ''}
+        <div class="acts"><button class="sbtn" data-say="${esc(r.best)}">🔊 Dinle</button><button class="sbtn" data-slow="${esc(r.best)}">🐢 Yavaş</button></div></div>
+      ${others.length ? `<details class="more"><summary>Başka doğru cevaplar</summary>${others.map(a => `<p lang="de">• ${esc(a)}</p>`).join('')}</details>` : ''}
+    </section>
+    ${r.level !== 'good' ? `<p class="hint" style="margin-top:10px">🔁 Bu soru ${L.rev ? 'yarın' : '1, 3 ve 7 gün sonra'} tekrar karşına çıkacak. Doğrusunu şimdi 3 kez sesli söyle.</p>` : ''}
+    <div class="dctrl"><button class="btn" data-lnext>${L.i + 1 < L.list.length ? 'Sonraki soru →' : 'Bitir'}</button></div><div class="dspace"></div>`;
+}
+
 // ---------- Ana sayfa ----------
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; if (tab === 'home') render(); });
@@ -1478,6 +1764,7 @@ function viewHome() {
       ${ring(p)}
     </section>
     <button class="cta" data-tab="anki"><span class="ce">🧠</span><span class="ct"><b>Anki ile çalış</b><span>${due ? `${due} kart seni bekliyor` : 'Bugünlük tamam, harika! 🎉'}</span></span><span class="chev">›</span></button>
+    ${(() => { const nx = lesNext(), dn = lesDue().length, td = Object.values(LS().done).includes(today()); return `<button class="lescta" data-tab="ders"><span class="ce">📅</span><span class="ct"><b>Günlük ders</b><span>${dn ? `🔁 ${dn} tekrar · ` : ''}${nx ? (td && !dn ? 'Bugünkü ders bitti ✓ · yarın: ' : '') + `Gün ${nx.no}: ${esc(nx.title)}` : 'Tüm dersler bitti 🏆'}</span></span><span class="chev">›</span></button>`; })()}
     <section class="meetcard"><div class="mh"><span class="ce">📢</span><span><b>Sabah toplantısı</b><small>Şefin bilgilendirmesini anla</small></span></div>
       <div class="row"><button class="btn" data-tab="meet">🎧 Dinle</button><button class="btn ghost" data-tab="notes">📝 Not al${P.notes[today()] && P.notes[today()].trim() ? ' ✓' : ''}</button></div></section>
     <button class="dlgcta" data-tab="dialog"><span class="ce">🎭</span><span class="ct"><b>Diyaloglar</b><span>Gerçek sahneler · rol yap · ${DIALOGS.length} sahne</span></span><span class="chev">›</span></button>
@@ -1491,16 +1778,16 @@ function viewHome() {
 }
 
 // ---------- Çizim ----------
-const SUB = { dialog: 'Diyaloglar', meet: 'Sabah toplantısı', notes: 'Toplantı notu', device: 'Zebra cihaz kılavuzu', home: 'İşte kullanılan Almanca', anki: 'Aralıklı tekrar', game: 'Paket Yarışı', list: 'İşte kullanılan cümleler', learn: 'Alıştırma', words: 'Kelime pratiği', pat: 'Soru kalıpları', add: 'Kendi cümlelerin' };
+const SUB = { ders: 'Günlük ders', dialog: 'Diyaloglar', meet: 'Sabah toplantısı', notes: 'Toplantı notu', device: 'Zebra cihaz kılavuzu', home: 'İşte kullanılan Almanca', anki: 'Aralıklı tekrar', game: 'Paket Yarışı', list: 'İşte kullanılan cümleler', learn: 'Alıştırma', words: 'Kelime pratiği', pat: 'Soru kalıpları', add: 'Kendi cümlelerin' };
 function render(keepFocus) {
   const app = $('#app');
   const f = keepFocus && document.activeElement && document.activeElement.id, pos = f && document.activeElement.selectionStart;
-  app.innerHTML = ({ home: viewHome, dialog: viewDialog, meet: viewMeet, notes: viewNotes, device: viewDevice, list: viewList, anki: viewAnki, game: viewGame, learn: viewLearn, words: viewWords, pat: viewPat, add: viewAdd }[tab] || viewHome)();
+  app.innerHTML = ({ home: viewHome, ders: viewLesson, dialog: viewDialog, meet: viewMeet, notes: viewNotes, device: viewDevice, list: viewList, anki: viewAnki, game: viewGame, learn: viewLearn, words: viewWords, pat: viewPat, add: viewAdd }[tab] || viewHome)();
   document.querySelectorAll('.nav button').forEach(b => b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'));
   $('#sub').textContent = SUB[tab];
   if (f && $('#' + f)) { const el = $('#' + f); el.focus(); try { el.setSelectionRange(pos, pos); } catch (e) {} }
 }
-function go(t) { if (t !== 'game') { gStop(); G = null; } if (t !== 'anki') A = null; if (t !== 'device') devOpen = null; if (t !== 'meet' && M) { M = null; synth && synth.cancel(); } if (t !== 'dialog' && D) { D = null; synth && synth.cancel(); } tab = t; if (t !== 'learn') Q = null; editId = null; render(); scrollTo(0, 0); try { history.replaceState(null, '', '#' + t); } catch (e) {} }
+function go(t) { if (t !== 'ders' && L) { L = null; synth && synth.cancel(); } if (t !== 'game') { gStop(); G = null; } if (t !== 'anki') A = null; if (t !== 'device') devOpen = null; if (t !== 'meet' && M) { M = null; synth && synth.cancel(); } if (t !== 'dialog' && D) { D = null; synth && synth.cancel(); } tab = t; if (t !== 'learn') Q = null; editId = null; render(); scrollTo(0, 0); try { history.replaceState(null, '', '#' + t); } catch (e) {} }
 
 document.addEventListener('click', e => {
   const t = e.target.closest('button,[data-reveal]');
@@ -1524,6 +1811,24 @@ document.addEventListener('click', e => {
   if (d.drestart != null) { D.i = 0; D.shown = false; render(); scrollTo(0, 0); dlgStep(); return dlgReveal(); }
   if (d.dshow != null) { const g = DIALOGS.find(x => x.no === D.no), [r, de] = g.lines[D.i]; D.shown = true; logDay(); save(); render(); synth && synth.cancel(); sayAs(de, g.roles[r].pitch); dlgReveal(); return; }
   if (d.dnext != null) { D.i++; D.shown = false; render(); dlgStep(); dlgReveal(); return; }
+  if (d.les) { synth && synth.cancel(); L = { no: +d.les, stage: 'intro' }; if (tab !== 'ders') return go('ders'); render(); return scrollTo(0, 0); }
+  if (d.lback != null) { synth && synth.cancel(); L = null; render(); return scrollTo(0, 0); }
+  if (d.lstart != null) { const l = LESSONS[L.no - 1]; Object.assign(L, { stage: 'q', list: l.qs.map((_, k) => [l.no, k]), i: 0, rev: false, right: 0 }); return lesAsk(); }
+  if (d.lrev != null) { L = { stage: 'q', list: lesDue(), i: 0, rev: true, right: 0 }; return lesAsk(); }
+  if (d.lmic != null) return lesMic();
+  if (d.lcheck != null || d.lskip != null) {
+    const [, q, id] = lesQ(), v = d.lskip != null ? '' : ($('#lans')?.value || L.ans || '').trim();
+    if (d.lcheck != null && !v) return toast('Önce cevabını yaz ya da 🎙️ ile söyle.');
+    synth && synth.cancel();
+    L.res = v ? lesCheck(v, q) : { skip: true, best: q.ans[0], level: 'bad', errs: [] };
+    const ok = L.res.level === 'good'; if (ok) L.right++;
+    lesMark(id, ok, L.rev); logDay(); save(); render(); say(L.res.best); lesReveal(); return;
+  }
+  if (d.lnext != null) {
+    synth && synth.cancel(); L.i++;
+    if (L.i >= L.list.length) { L.stage = 'done'; if (!L.rev) { LS().done[L.no] = today(); save(); } render(); return scrollTo(0, 0); }
+    return lesAsk();
+  }
   if (d.mstart != null) return meetStart();
   if (d.mreplay != null) return meetPlay();
   if (d.mrestart != null) { M.stage = 'listen'; M.right = 0; render(); scrollTo(0, 0); return meetPlay(); }
@@ -1585,6 +1890,7 @@ document.addEventListener('click', e => {
   if (d.reset != null) { if (confirm('Tüm ilerleme (puanlar ve yıldızlar) sıfırlansın mı? Eklediğin cümleler kalır.')) { P.box = {}; P.seen = {}; P.star = {}; P.srs = {}; P.days = {}; P.best = 0; P.newDay = { d: '', n: 0 }; save(); toast('İlerleme sıfırlandı.'); render(); } }
 });
 document.addEventListener('input', e => {
+  if (e.target.id === 'lans' && L) { L.ans = e.target.value; return; }
   if (e.target.id === 'note') { P.notes[today()] = e.target.value; save(); return; }
   if (e.target.id === 'q') { query = e.target.value; render(true); }
   if (e.target.id === 'wq') { wq = e.target.value; render(true); }
