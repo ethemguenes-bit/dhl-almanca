@@ -1,7 +1,8 @@
 // DHL Almancası service worker: yalnızca dhl/ klasörünü yönetir, ilk açılıştan sonra internetsiz çalışır.
 // Dosyalar değişince VERSION değerini artırın; telefonlar yeni sürümü bir sonraki açılışta alır.
-const VERSION = 'dhl-v14';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+const VERSION = 'dhl-v15';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
+  './fonts/Barlow-500-latin-ext.woff2', './fonts/Barlow-500-latin.woff2', './fonts/Barlow-700-latin-ext.woff2', './fonts/Barlow-700-latin.woff2', './fonts/BarlowCondensed-700-latin-ext.woff2', './fonts/BarlowCondensed-700-latin.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
